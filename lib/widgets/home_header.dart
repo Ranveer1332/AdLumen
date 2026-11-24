@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
@@ -16,10 +17,7 @@ class HomeHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface.withValues(alpha: 0.95),
         border: const Border(
-          bottom: BorderSide(
-            color: Color(0x0D0B1C30),
-            width: 1,
-          ),
+          bottom: BorderSide(color: Color(0x0D0B1C30), width: 1),
         ),
       ),
       child: Row(
