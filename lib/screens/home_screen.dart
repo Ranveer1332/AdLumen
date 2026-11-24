@@ -3,12 +3,14 @@ import '../theme/app_colors.dart';
 import '../widgets/greeting_section.dart';
 import '../widgets/guided_investigation_card.dart';
 import '../widgets/home_header.dart';
+import '../widgets/recent_cases_header.dart';
 
 /// The AdLumen Home Screen.
 /// Built step-by-step: Currently contains:
 /// - Element 1: Top Header Bar
 /// - Element 2: Greeting & Trust Banner
 /// - Element 3: Hero Action Card (Guided Investigation)
+/// - Element 4: Recent Cases Section Header
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -44,8 +46,16 @@ class HomeScreen extends StatelessWidget {
                         // Clickable button without navigation
                       },
                     ),
+                    const SizedBox(height: 24),
 
-                    // Space reserved for Element 4 (Recent Cases Header)
+                    // Element 4: Recent Cases Section Header
+                    RecentCasesHeader(
+                      onViewAllTap: () {
+                        // Clickable link without navigation
+                      },
+                    ),
+
+                    // Space reserved for Element 5 (Recent Case Cards)
                   ],
                 ),
               ),

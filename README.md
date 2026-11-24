@@ -11,7 +11,7 @@ We are building the **Home screen element by element** so every widget and conce
 * **[x] Element 1: Top Header Bar ([lib/widgets/home_header.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/home_header.dart))**
 * **[x] Element 2: Greeting & Trust Banner ([lib/widgets/greeting_section.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/greeting_section.dart))**
 * **[x] Element 3: Hero Action Card ([lib/widgets/guided_investigation_card.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/guided_investigation_card.dart))**
-* [ ] Element 4: Recent Cases Header
+* **[x] Element 4: Recent Cases Section Header ([lib/widgets/recent_cases_header.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/recent_cases_header.dart))**
 * [ ] Element 5: Recent Case Cards
 * [ ] Element 6: "New to AdLumen?" Guidance Card
 * [ ] Element 7: Two-Tab Bottom Navigation Bar
