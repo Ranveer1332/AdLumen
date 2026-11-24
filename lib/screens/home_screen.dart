@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../widgets/greeting_section.dart';
 import '../widgets/guided_investigation_card.dart';
 import '../widgets/home_header.dart';
+import '../widgets/recent_case_card.dart';
 import '../widgets/recent_cases_header.dart';
 
 /// The AdLumen Home Screen.
@@ -11,11 +13,14 @@ import '../widgets/recent_cases_header.dart';
 /// - Element 2: Greeting & Trust Banner
 /// - Element 3: Hero Action Card (Guided Investigation)
 /// - Element 4: Recent Cases Section Header
+/// - Element 5: Recent Case Cards
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final sampleCases = AdCase.sampleCases;
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -54,8 +59,22 @@ class HomeScreen extends StatelessWidget {
                         // Clickable link without navigation
                       },
                     ),
+                    const SizedBox(height: 12),
 
-                    // Space reserved for Element 5 (Recent Case Cards)
+                    // Element 5: Recent Case Cards
+                    ...sampleCases.map(
+                      (c) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: RecentCaseCard(
+                          adCase: c,
+                          onActionTap: () {
+                            // Clickable action button without navigation
+                          },
+                        ),
+                      ),
+                    ),
+
+                    // Space reserved for Element 6 ("New to AdLumen?" Card)
                   ],
                 ),
               ),

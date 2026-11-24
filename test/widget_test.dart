@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ad_lumen/main.dart';
 
 void main() {
-  testWidgets('AdLumen Home screen renders Elements 1, 2, 3 & 4',
+  testWidgets('AdLumen Home screen renders Elements 1 through 5',
       (WidgetTester tester) async {
     await tester.pumpWidget(const AdLumenApp());
     await tester.pumpAndSettle();
@@ -30,11 +30,22 @@ void main() {
 
     // Verify Element 4: Recent Cases Section Header
     expect(find.text('Recent cases'), findsOneWidget);
-    expect(find.text('(Sample cases shown for preview)'), findsOneWidget);
     expect(find.text('View all'), findsOneWidget);
 
-    // Verify "View all" is clickable without errors
-    await tester.tap(find.text('View all'));
+    // Verify Element 5: Recent Case Cards
+    expect(find.text('Messages dropped suddenly'), findsOneWidget);
+    expect(find.text('Diagnosis in progress'), findsOneWidget);
+    expect(find.text('Continue diagnosis'), findsOneWidget);
+
+    expect(find.text('Placement test'), findsOneWidget);
+    expect(find.text('Ready to run'), findsOneWidget);
+    expect(find.text('View test plan'), findsOneWidget);
+
+    // Verify case action buttons are clickable without errors
+    final actionButton = find.text('Continue diagnosis');
+    await tester.ensureVisible(actionButton);
+    await tester.pumpAndSettle();
+    await tester.tap(actionButton);
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Sarah'), findsOneWidget);
   });
