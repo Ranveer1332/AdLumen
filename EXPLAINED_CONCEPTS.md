@@ -163,3 +163,56 @@ If you hardcode 3 cards and later decide to change card corner radius from 16px 
 
 #### Why NOT Alternative B (Nested `ListView.builder`):
 In Flutter, placing a `ListView` inside a `SingleChildScrollView` requires turning on `shrinkWrap: true` and turning off scroll physics. This completely destroys Flutter's item recycling engine and can cause stuttery scroll performance. For a dashboard showing 2–4 recent cases, Dart's built-in `.map()` is the gold-standard recommendation from the Flutter team.
+
+---
+
+## Element 6: "New to AdLumen?" Guidance & Safety Card (`lib/widgets/new_user_guidance_card.dart`)
+
+### 1. Concepts & Widgets Used
+
+1. **Private Helper Component (`_ReassurancePoint`):**
+   - In Dart, prefixing a class or member with an underscore (`_`) makes it **library-private** (accessible only inside that specific file).
+   - Instead of duplicating the `Row` $\rightarrow$ `Icon` $\rightarrow$ `SizedBox` $\rightarrow$ `Expanded` $\rightarrow$ `Text` pattern for each bullet point, we extracted it into a small private stateless widget `_ReassurancePoint`.
+   - **Benefit:** Keeps the parent widget clean and easy to scan, while keeping private implementation details hidden from other files.
+
+2. **Border-Defined Card vs Shadowed Card:**
+   - Notice that unlike the hero card (which has a deep shadow) or the case cards (which have subtle elevation), this guidance card uses `AppColors.surfaceContainerLow` with a 1px border (`Border.all(color: AppColors.surfaceContainerHigh)`).
+   - In design systems, this is known as a **secondary or low-priority surface**: it indicates informative context rather than an active clickable card.
+
+3. **Leading Accent Icon Box:**
+   - A 40×40 box with `AppColors.secondaryContainer` (mint/sea teal `#86F2E4`) and `AppColors.onSecondaryContainer` (deep teal `#006F66`).
+   - Following Material 3 color theory, when a container has a specific role (like `secondaryContainer`), any text or icon placed on top of it MUST use the corresponding `on<Container>` token (`onSecondaryContainer`) to ensure accessible contrast ratios.
+
+4. **`Expanded` inside `Row` for Bullet Points:**
+   - Because user screen widths vary (from a small 360px Android phone to a 430px iPhone Pro Max), wrapping the bullet point text in `Expanded` tells Flutter: *"Take up whatever width remains after the 18px icon and 8px gap, and wrap to 2 or 3 lines as needed."*
+   - Without `Expanded`, long text inside a `Row` will cause Flutter's notorious **Yellow-and-Black Striped RenderOverflow error**.
+
+---
+
+### 2. Alternate Options in Flutter
+
+#### Alternative A: Flutter's Built-in `ListTile`
+Using standard `ListTile` widgets with `leading: Icon(...)` and `title: Text(...)`.
+
+#### Alternative B: Material `Card` with Elevation
+Using `Card(elevation: 2, child: ...)` with default material theme properties.
+
+#### Alternative C: Custom `Container` + Private Helper Widget *(What We Chose)*
+Using `Container` with explicit tokenized border/color and a clean `_ReassurancePoint` sub-widget.
+
+---
+
+### 3. Why We Chose This Option (Comparison & Trade-offs)
+
+| Criteria | Built-in `ListTile` | Standard `Card` | Custom `Container` + Helper (Our Choice) |
+| :--- | :--- | :--- | :--- |
+| **Spacing & Padding Control** | ❌ Rigid default min-heights (56px) and large hardcoded gaps | ❌ Defaults to platform elevation shadows rather than flat border tone | ✅ Pixel-perfect control over gaps (8px, 12px, 14px) |
+| **Material 3 Design Token Fidelity** | ⚠️ Overrides custom tokens unless globally configured | ⚠️ Adds unwanted drop shadow that clashes with subtle informational hierarchy | ✅ Perfectly binds to `surfaceContainerLow` and `surfaceContainerHigh` |
+| **Code Modularity** | ❌ Hard to customize bullet alignment to top baseline | ❌ Needs extra nested wrappers | ✅ Clean, readable, and 100% self-contained |
+
+#### Why NOT Alternative A (`ListTile`):
+Flutter's `ListTile` is designed for list rows, not compact card bullet points. It forces a minimum height of 48–56px and centers the leading icon vertically. In our guidance card, the icon must align cleanly with the **top line of text** (`CrossAxisAlignment.start`), which `ListTile` makes notoriously difficult to achieve.
+
+#### Why NOT Alternative B (Standard `Card`):
+Flutter's default `Card` widget automatically adds elevation and shadows. But visually, having three different cards on the same screen all competing for drop-shadow attention confuses the user. A flat, border-outlined card communicates that this is a helpful background note, keeping the primary focus on the **Hero Diagnosis Card**.
+

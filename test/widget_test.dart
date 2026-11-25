@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ad_lumen/main.dart';
 
 void main() {
-  testWidgets('AdLumen Home screen renders Elements 1 through 5',
+  testWidgets('AdLumen Home screen renders Elements 1 through 6',
       (WidgetTester tester) async {
     await tester.pumpWidget(const AdLumenApp());
     await tester.pumpAndSettle();
@@ -40,6 +40,25 @@ void main() {
     expect(find.text('Placement test'), findsOneWidget);
     expect(find.text('Ready to run'), findsOneWidget);
     expect(find.text('View test plan'), findsOneWidget);
+
+    // Verify Element 6: "New to AdLumen?" Guidance Card
+    expect(find.text('New to AdLumen?'), findsOneWidget);
+    expect(
+      find.text('Your saved diagnoses will appear here once started.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'AdLumen helps small business owners pinpoint causes without technical ad jargon.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'You receive clear, safe manual test steps you can implement yourself in Ads Manager at your own pace.',
+      ),
+      findsOneWidget,
+    );
 
     // Verify case action buttons are clickable without errors
     final actionButton = find.text('Continue diagnosis');

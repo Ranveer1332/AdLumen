@@ -1,10 +1,5 @@
 /// Represents the progress state of an advertising diagnostic case.
-enum CaseStatusType {
-  inProgress,
-  readyToRun,
-  testRunning,
-  resultsSubmitted,
-}
+enum CaseStatusType { inProgress, readyToRun, testRunning, resultsSubmitted }
 
 /// The specific user action recommended for this case.
 enum CaseActionType {
@@ -43,41 +38,43 @@ class AdCase {
 
   /// Sample cases tailored to AdLumen's product purpose (no fabricated metrics)
   static List<AdCase> get sampleCases => const [
-        AdCase(
-          id: 'case-messages-drop',
-          title: 'Messages dropped suddenly',
-          platform: 'Meta Ads',
-          lastUpdatedText: 'Updated 2 hours ago',
-          statusText: 'Diagnosis in progress',
-          statusType: CaseStatusType.inProgress,
-          stepDescription: 'Step 2 of 4: Evaluating audience fatigue & creative frequency',
-          actionLabel: 'Continue diagnosis',
-          actionType: CaseActionType.continueDiagnosis,
-          isSamplePreview: true,
-        ),
-        AdCase(
-          id: 'case-placement-test',
-          title: 'Placement test',
-          platform: 'Meta Ads',
-          lastUpdatedText: 'Updated yesterday',
-          statusText: 'Ready to run',
-          statusType: CaseStatusType.readyToRun,
-          stepDescription: 'Test plan saved • Manual Feed vs. Reels placement split',
-          actionLabel: 'View test plan',
-          actionType: CaseActionType.viewTestPlan,
-          isSamplePreview: true,
-        ),
-        AdCase(
-          id: 'case-cpa-spike',
-          title: 'Sudden CPA spike after budget increase',
-          platform: 'Meta Ads',
-          lastUpdatedText: 'Updated 3 days ago',
-          statusText: 'Test running',
-          statusType: CaseStatusType.testRunning,
-          stepDescription: 'Manual 72-hour budget stabilization test in Meta',
-          actionLabel: 'Add test results',
-          actionType: CaseActionType.addTestResults,
-          isSamplePreview: true,
-        ),
-      ];
+    AdCase(
+      id: 'case-messages-drop',
+      title: 'Messages dropped suddenly',
+      platform: 'Meta Ads',
+      lastUpdatedText: 'Updated 2 hours ago',
+      statusText: 'Diagnosis in progress',
+      statusType: CaseStatusType.inProgress,
+      stepDescription:
+          'Step 2 of 4: Evaluating audience fatigue & creative frequency',
+      actionLabel: 'Continue diagnosis',
+      actionType: CaseActionType.continueDiagnosis,
+      isSamplePreview: true,
+    ),
+    AdCase(
+      id: 'case-placement-test',
+      title: 'Placement test',
+      platform: 'Meta Ads',
+      lastUpdatedText: 'Updated yesterday',
+      statusText: 'Ready to run',
+      statusType: CaseStatusType.readyToRun,
+      stepDescription:
+          'Test plan saved • Manual Feed vs. Reels placement split',
+      actionLabel: 'View test plan',
+      actionType: CaseActionType.viewTestPlan,
+      isSamplePreview: true,
+    ),
+    AdCase(
+      id: 'case-cpa-spike',
+      title: 'Sudden CPA spike after budget increase',
+      platform: 'Meta Ads',
+      lastUpdatedText: 'Updated 3 days ago',
+      statusText: 'Test running',
+      statusType: CaseStatusType.testRunning,
+      stepDescription: 'Manual 72-hour budget stabilization test in Meta',
+      actionLabel: 'Add test results',
+      actionType: CaseActionType.addTestResults,
+      isSamplePreview: true,
+    ),
+  ];
 }

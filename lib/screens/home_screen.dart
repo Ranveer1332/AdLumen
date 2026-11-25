@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/greeting_section.dart';
 import '../widgets/guided_investigation_card.dart';
 import '../widgets/home_header.dart';
+import '../widgets/new_user_guidance_card.dart';
 import '../widgets/recent_case_card.dart';
 import '../widgets/recent_cases_header.dart';
 
@@ -14,6 +15,7 @@ import '../widgets/recent_cases_header.dart';
 /// - Element 3: Hero Action Card (Guided Investigation)
 /// - Element 4: Recent Cases Section Header
 /// - Element 5: Recent Case Cards
+/// - Element 6: "New to AdLumen?" Guidance & Safety Card
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -74,7 +76,10 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
 
-                    // Space reserved for Element 6 ("New to AdLumen?" Card)
+                    // Element 6: "New to AdLumen?" Guidance & Safety Card
+                    const SizedBox(height: 8),
+                    const NewUserGuidanceCard(),
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),

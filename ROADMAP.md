@@ -89,7 +89,7 @@ Because we enforce the **Repository Pattern**:
 ### **Day 1: November 25 (Today) — Complete Presentation Foundation**
 - [x] Design tokens & typography cascade (`AppColors`, `AppTypography`).
 - [x] Home Header, Greeting Section, Hero Guided Card, Recent Cases Header, Recent Case Cards.
-- [ ] **Element 6:** "New to AdLumen?" Reassurance & Safety Card.
+- [x] **Element 6:** "New to AdLumen?" Reassurance & Safety Card.
 - [ ] **Element 7:** Bottom Navigation Bar (`Home` & `History` tabs).
 - [ ] Set up Clean Architecture directory tree (`core/`, `features/diagnosis/`, `features/history/`).
 
