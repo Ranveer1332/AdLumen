@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -10,11 +11,7 @@ class RecentCaseCard extends StatelessWidget {
   final AdCase adCase;
   final VoidCallback? onActionTap;
 
-  const RecentCaseCard({
-    super.key,
-    required this.adCase,
-    this.onActionTap,
-  });
+  const RecentCaseCard({super.key, required this.adCase, this.onActionTap});
 
   @override
   Widget build(BuildContext context) {
