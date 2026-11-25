@@ -14,7 +14,7 @@ We are building the **Home screen element by element** so every widget and conce
 * **[x] Element 4: Recent Cases Section Header ([lib/widgets/recent_cases_header.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/recent_cases_header.dart))**
 * **[x] Element 5: Recent Case Cards ([lib/widgets/recent_case_card.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/recent_case_card.dart))**
 * **[x] Element 6: "New to AdLumen?" Guidance Card ([lib/widgets/new_user_guidance_card.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/new_user_guidance_card.dart))**
-* [ ] Element 7: Two-Tab Bottom Navigation Bar
+* **[x] Element 7: Two-Tab Bottom Navigation Bar ([lib/widgets/ad_lumen_bottom_nav.dart](file:///Users/bro_1332/Documents/AdLumen/lib/widgets/ad_lumen_bottom_nav.dart))**
 
 For an in-depth breakdown of concepts, alternatives, and architectural trade-offs for each element, refer to **[EXPLAINED_CONCEPTS.md](file:///Users/bro_1332/Documents/AdLumen/EXPLAINED_CONCEPTS.md)**.
 For the complete 4-day hackathon plan, learning curriculum, and Clean Architecture blueprint, see **[ROADMAP.md](file:///Users/bro_1332/Documents/AdLumen/ROADMAP.md)**.

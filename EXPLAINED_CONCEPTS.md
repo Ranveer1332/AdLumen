@@ -216,3 +216,55 @@ Flutter's `ListTile` is designed for list rows, not compact card bullet points. 
 #### Why NOT Alternative B (Standard `Card`):
 Flutter's default `Card` widget automatically adds elevation and shadows. But visually, having three different cards on the same screen all competing for drop-shadow attention confuses the user. A flat, border-outlined card communicates that this is a helpful background note, keeping the primary focus on the **Hero Diagnosis Card**.
 
+---
+
+## Element 7: Two-Tab Bottom Navigation Bar (`lib/widgets/ad_lumen_bottom_nav.dart`)
+
+### 1. Concepts & Widgets Used
+
+1. **`Scaffold.bottomNavigationBar` & Bottom `SafeArea`:**
+   - In Flutter, placing navigation inside the `Scaffold`'s `bottomNavigationBar` slot guarantees that the bar stays **permanently docked** at the bottom of the viewport while the body scrolls underneath it.
+   - We wrapped the inner bar in `SafeArea(top: false, ...)`. This tells Flutter: *"Do not add top safe area padding, but DO add padding at the bottom so the tabs are not covered by the iOS Home Indicator line or Android gesture navigation pill."*
+
+2. **Negative Y-Offset in `BoxShadow` (`Offset(0, -2)`):**
+   - In Flutter's 2D coordinate system, the top-left is `(0, 0)`.
+   - Positive Y goes **downward**; Negative Y goes **upward**.
+   - Because the navigation bar is docked at the very bottom, any shadow cast downward would fall off the screen and be invisible. An offset of `Offset(0, -2)` casts the subtle shadow **upward**, creating a soft visual lip that cleanly separates the docked bar from the scrolling content above it.
+
+3. **Accessible Touch Targets (`BoxConstraints(minWidth: 80, minHeight: 48)`):**
+   - Apple Human Interface Guidelines and Google Material guidelines specify a minimum interactive tap target of **44×44px to 48×48px**.
+   - Even though the icon is 24px and label is 12px, wrapping them in an `InkWell` with `BoxConstraints(minWidth: 80, minHeight: 48)` ensures small business owners can comfortably tap each tab with their thumb on mobile without mis-clicks.
+
+4. **Decoupled Callback (`ValueChanged<int>? onTabSelected`):**
+   - The navigation bar does not make routing decisions itself. It simply emits `onTabSelected(0)` or `onTabSelected(1)`.
+   - This follows Clean Architecture: presentation components remain "dumb" and report user intent upwards, leaving state management to BLoC or the screen parent.
+
+---
+
+### 2. Alternate Options in Flutter
+
+#### Alternative A: Flutter's Default `BottomNavigationBar` (Material 2)
+Using the legacy `BottomNavigationBar(items: [...])`.
+
+#### Alternative B: Flutter's `NavigationBar` (Material 3)
+Using the newer `NavigationBar(destinations: [...])` which forces large pill-shaped pill indicators behind active icons.
+
+#### Alternative C: Custom Tokenized `Container` Nav Bar *(What We Chose)*
+
+---
+
+### 3. Why We Chose This Option (Comparison & Trade-offs)
+
+| Criteria | Legacy `BottomNavigationBar` | Material 3 `NavigationBar` | Custom Nav Bar (Our Choice) |
+| :--- | :--- | :--- | :--- |
+| **Material 3 Token Precision** | ❌ Stiff legacy theming; hard to match exact design tokens | ❌ Forces an unrequested large oval background pill indicator on the active icon | ✅ Pixel-perfect match with `AppColors.primary` and `AppTypography` |
+| **Tab Count Restrictions** | ⚠️ Adds shifting animations if > 3 items, but looks cramped with 2 | ⚠️ Fixed tall height (80px), wasting vertical screen space | ✅ Exactly 2 tabs balanced with `MainAxisAlignment.spaceAround` at a slim 64px height |
+| **Code Clarity for Beginners** | ❌ Requires understanding `BottomNavigationBarItem` boilerplate | ❌ Complex `NavigationDestination` theme overrides | ✅ Simple, transparent composition of `Row`, `InkWell`, `Icon`, and `Text` |
+
+#### Why NOT Alternative A (Legacy `BottomNavigationBar`):
+Flutter's old `BottomNavigationBar` contains awkward legacy quirks (like shifting modes when tabs change) and makes it frustrating to customize the top border and upward shadow to match our Luminous Clarity design palette.
+
+#### Why NOT Alternative B (Material 3 `NavigationBar`):
+While modern, Flutter's default `NavigationBar` forces an 80px height and insists on drawing an oval background pill behind the selected icon. For our clean, minimal 2-tab design, this pill creates visual clutter. Our custom widget delivers the exact 64px slim profile with zero package dependencies.
+
+

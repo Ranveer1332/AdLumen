@@ -90,7 +90,7 @@ Because we enforce the **Repository Pattern**:
 - [x] Design tokens & typography cascade (`AppColors`, `AppTypography`).
 - [x] Home Header, Greeting Section, Hero Guided Card, Recent Cases Header, Recent Case Cards.
 - [x] **Element 6:** "New to AdLumen?" Reassurance & Safety Card.
-- [ ] **Element 7:** Bottom Navigation Bar (`Home` & `History` tabs).
+- [x] **Element 7:** Bottom Navigation Bar (`Home` & `History` tabs).
 - [ ] Set up Clean Architecture directory tree (`core/`, `features/diagnosis/`, `features/history/`).
 
 ### **Day 2: November 26 — BLoC, Gemini API & Async Programming**

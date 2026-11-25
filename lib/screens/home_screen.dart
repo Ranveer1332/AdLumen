@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
+import '../widgets/ad_lumen_bottom_nav.dart';
 import '../widgets/greeting_section.dart';
 import '../widgets/guided_investigation_card.dart';
 import '../widgets/home_header.dart';
@@ -9,13 +10,14 @@ import '../widgets/recent_case_card.dart';
 import '../widgets/recent_cases_header.dart';
 
 /// The AdLumen Home Screen.
-/// Built step-by-step: Currently contains:
+/// Built step-by-step: Contains all 7 Home elements:
 /// - Element 1: Top Header Bar
 /// - Element 2: Greeting & Trust Banner
 /// - Element 3: Hero Action Card (Guided Investigation)
 /// - Element 4: Recent Cases Section Header
 /// - Element 5: Recent Case Cards
 /// - Element 6: "New to AdLumen?" Guidance & Safety Card
+/// - Element 7: Two-Tab Bottom Navigation Bar
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -25,7 +27,14 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
+      bottomNavigationBar: AdLumenBottomNav(
+        currentIndex: 0,
+        onTabSelected: (index) {
+          // Tab selection callback (index 0 = Home, index 1 = History)
+        },
+      ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Element 1: Top Header Bar

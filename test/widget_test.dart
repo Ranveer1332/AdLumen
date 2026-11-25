@@ -1,8 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ad_lumen/main.dart';
 
 void main() {
-  testWidgets('AdLumen Home screen renders Elements 1 through 6',
+  testWidgets('AdLumen Home screen renders Elements 1 through 7',
       (WidgetTester tester) async {
     await tester.pumpWidget(const AdLumenApp());
     await tester.pumpAndSettle();
@@ -59,6 +60,18 @@ void main() {
       ),
       findsOneWidget,
     );
+
+    // Verify Element 7: Two-Tab Bottom Navigation Bar
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+
+    // Verify tapping navigation tabs
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
 
     // Verify case action buttons are clickable without errors
     final actionButton = find.text('Continue diagnosis');
