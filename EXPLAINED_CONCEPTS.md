@@ -461,6 +461,47 @@ To ensure AdLumen is maintainable, scalable, and easy to explain to hackathon ju
 | **Separation of Concerns** | ❌ Mixed with UI | ❌ No data schema | ✅ Clean Domain Entity decouples UI from AI backend |
 | **Hackathon Appeal** | ❌ Looks like a prototype | ⚠️ Cluttered UX | ✅ Executive, professional product design |
 
+---
+
+## Screen 4 & Screen 5: Add Test Results & Outcome Comparison (`add_test_results_screen.dart` & `test_comparison_screen.dart`)
+
+### 1. Concepts & Widgets Used
+
+1. **Live Computed State (`onChanged:` + `setState()`):**
+   - In `AddTestResultsScreen`, as the user types their test spend and conversions, `onChanged: (_) => setState(() {})` runs.
+   - It executes `_calculateCpa(spend, conversions)` on the fly, showing the live calculated CPA beneath the inputs before the form is even submitted!
+
+2. **Deterministic Arithmetic in Dart (Zero AI Hallucination):**
+   - **Product Rule #4:** We NEVER use AI to do basic math like subtraction or percentages. LLMs frequently hallucinate simple arithmetic.
+   - In `TestComparisonScreen`, all comparisons are calculated in pure, 100% deterministic Dart:
+     ```dart
+     final baselineCpa = baselineSpend / baselineConversions;
+     final testCpa = testSpend / testConversions;
+     final isWinner = testCpa < baselineCpa;
+     final pctImprovement = (((baselineCpa - testCpa) / baselineCpa) * 100).abs();
+     ```
+   - If the test ad's CPA is lower, it proves the hypothesis! If higher, it disproves it without bias.
+
+3. **Multi-Screen Stack Popping (`popUntil((route) => route.isFirst)`):**
+   - When a user finishes the complete loop (Home $\rightarrow$ Questionnaire $\rightarrow$ Test Plan $\rightarrow$ Add Results $\rightarrow$ Comparison Report):
+   - Calling `Navigator.pop(context)` 4 times in a row is bad UX.
+   - Instead, we call:
+     ```dart
+     Navigator.of(context).popUntil((route) => route.isFirst);
+     ```
+     This cleans up the entire navigation stack and returns the user straight to the root screen in one smooth motion!
+
+---
+
+### 2. Alternate Options in Flutter
+
+| Criteria | AI-Calculated Math | Manual Calculator by User | Deterministic Dart Arithmetic (Our Choice) |
+| :--- | :--- | :--- | :--- |
+| **Accuracy** | ❌ Prone to math hallucinations | ❌ High human error rate | ✅ 100% mathematically exact |
+| **User Effort** | ⚠️ High latency API call | ❌ Tedious manual math | ✅ Instantaneous (0 ms) calculation |
+| **Judge Credibility** | ❌ Red flag in AI evaluations | ❌ Poor UX | ✅ Shows sound engineering judgment |
+
+
 
 
 

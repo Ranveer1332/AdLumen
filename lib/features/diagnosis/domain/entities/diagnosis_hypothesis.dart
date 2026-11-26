@@ -19,7 +19,7 @@ class DiagnosisHypothesis {
   /// Estimated duration for the test (e.g. "48 to 72 hours").
   final String testDuration;
 
-  /// Recommended daily test budget (e.g. "$10 - $15 / day").
+  /// Recommended daily test budget (e.g. "₹500 - ₹1,000 / day").
   final String recommendedBudget;
 
   const DiagnosisHypothesis({

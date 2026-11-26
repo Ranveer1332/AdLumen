@@ -4,10 +4,12 @@ import '../features/diagnosis/domain/entities/diagnosis_hypothesis.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ad_lumen_bottom_nav.dart';
+import 'add_test_results_screen.dart';
 import 'diagnosis_question_screen.dart';
 import 'diagnosis_result_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
+import 'test_comparison_screen.dart';
 
 /// The Root Navigation Shell of AdLumen.
 /// Hosts the bottom navigation bar and manages switching between
@@ -51,8 +53,29 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   'Your ad set runs across mixed placements. In Meta Ads, Reels and Feed users convert at drastically different rates. Combined placements dilute spend on lower-converting surfaces.',
               testPlan: 'Isolate Feed placement from Reels placement in duplicate ad sets',
               testDuration: '48 to 72 hours',
-              recommendedBudget: '\$15.00 / day',
+              recommendedBudget: '₹500 / day',
             ),
+          ),
+        ),
+      );
+    } else if (adCase.actionType == CaseActionType.addTestResults) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => AddTestResultsScreen(adCase: adCase),
+        ),
+      );
+    } else if (adCase.actionType == CaseActionType.viewTestResults) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const TestComparisonScreen(
+            caseTitle: 'B2B Workshop Signups – Broad vs Lookalike',
+            baselineSpend: 150.00,
+            baselineConversions: 5,
+            testSpend: 150.00,
+            testConversions: 8,
+            completionStatus: 'Ran full 48-72 hours',
           ),
         ),
       );

@@ -122,5 +122,38 @@ void main() {
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Sarah'), findsOneWidget);
+
+    // Verify Case 3: "Add test results" button opens Screen 4 (Add Test Results Form)
+    final addTestResultsButton = find.text('Add test results');
+    await tester.ensureVisible(addTestResultsButton);
+    await tester.pumpAndSettle();
+    await tester.tap(addTestResultsButton);
+    await tester.pumpAndSettle();
+
+    // Verify Screen 4 is displayed
+    expect(find.text('Record Test Outcome'), findsOneWidget);
+    expect(find.text('1. Did the test run to completion?'), findsOneWidget);
+    expect(find.text('Compare Outcomes & View Report'), findsOneWidget);
+
+    // Tap "Compare Outcomes & View Report" to open Screen 5
+    final compareButton = find.text('Compare Outcomes & View Report');
+    await tester.ensureVisible(compareButton);
+    await tester.pumpAndSettle();
+    await tester.tap(compareButton);
+    await tester.pumpAndSettle();
+
+    // Verify Screen 5 (Comparison Report) is displayed with deterministic math
+    expect(find.text('Test Outcome Report'), findsOneWidget);
+    expect(find.text('Side-by-Side Performance'), findsOneWidget);
+
+    // Close Screen 5 and return to Screen 4
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Record Test Outcome'), findsOneWidget);
+
+    // Pop Screen 4 back to Home
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Sarah'), findsOneWidget);
   });
 }

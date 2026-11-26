@@ -126,7 +126,7 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
         hypothesisTitle = 'Delivery Shock after Budget Shift';
         testPlanAction = 'Stabilize daily budget at incremental +15% step';
         observationText =
-            'CPA increased by ~$pct% (from \$$prevCpa to \$$currCpa). Increasing spend too fast resets Meta\'s learning phase, causing temporary delivery instability.';
+            'CPA increased by ~$pct% (from ₹$prevCpa to ₹$currCpa). Increasing spend too fast resets Meta\'s learning phase, causing temporary delivery instability.';
       }
 
       final generatedHypothesis = DiagnosisHypothesis(
@@ -136,7 +136,7 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
         observation: observationText,
         testPlan: testPlanAction,
         testDuration: '48 to 72 hours',
-        recommendedBudget: '\$10.00 - \$15.00 / day',
+        recommendedBudget: '₹500 - ₹1,000 / day',
       );
 
       // Slide open Screen 3: Diagnosis Result & Test Plan!

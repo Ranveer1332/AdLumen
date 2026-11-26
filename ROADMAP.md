@@ -98,13 +98,13 @@ Because we enforce the **Repository Pattern**:
 - [x] **Domain Layer:** Define `DiagnosisHypothesis` entity and `IDiagnosisRepository` contract.
 - [ ] **Data Layer (Gemini):** Implement `GeminiDiagnosisDataSource` to send structured ad prompt (metric changes, audience, budget) and parse returned hypotheses.
 - [ ] **Presentation Layer (BLoC):** Build `DiagnosisBloc` (Events $\rightarrow$ State transitions: `Loading` spinner $\rightarrow$ `Loaded` hypothesis card).
-- [ ] **Diagnosis UI:** Build Screen 2 (Question input flow) & Screen 3 (Hypothesis & Test Plan display).
+- [x] **Diagnosis UI:** Build Screen 2 (Question input flow) & Screen 3 (Hypothesis & Test Plan display).
 
 ### **Day 3: November 27 — Firebase/Firestore, Lifecycle & Test Results Comparison**
-- [ ] **Widget Lifecycle:** Build Screen 4 ("Add Test Results" Form) using `StatefulWidget` (`TextEditingController`, form validation, `dispose`).
+- [x] **Widget Lifecycle:** Build Screen 4 ("Add Test Results" Form) using `StatefulWidget` (`TextEditingController`, form validation, `dispose`).
 - [ ] **Data Layer (Firebase):** Set up Firebase project & Cloud Firestore persistence for saving diagnosed cases.
-- [ ] **Deterministic Math:** Build Screen 5 (Before vs. After Test Comparison with Dart calculations: CPA $\Delta$, Conversion rate $\Delta$).
-- [ ] **History Screen:** Build Screen 6 (Reusing `RecentCaseCard` wired to Firestore data).
+- [x] **Deterministic Math:** Build Screen 5 (Before vs. After Test Comparison with Dart calculations: CPA $\Delta$, Conversion rate $\Delta$).
+- [x] **History Screen:** Build Screen 6 (Reusing `RecentCaseCard` with tab routing).
 - [ ] **Testing:** Add unit tests for the BLoC and Repository.
 
 ### **Day 4: November 28 — Polish, Rehearsal & Submission Day**
