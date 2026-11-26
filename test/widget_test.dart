@@ -105,5 +105,22 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Sarah'), findsOneWidget);
+
+    // Verify Case 2: "View test plan" button opens Screen 3 (Diagnosis Result)
+    final viewTestPlanButton = find.text('View test plan');
+    await tester.ensureVisible(viewTestPlanButton);
+    await tester.pumpAndSettle();
+    await tester.tap(viewTestPlanButton);
+    await tester.pumpAndSettle();
+
+    // Verify Screen 3 is displayed
+    expect(find.text('Investigation Results'), findsOneWidget);
+    expect(find.text('Recommended Manual Test Plan'), findsOneWidget);
+    expect(find.text('Save Test Plan to History'), findsOneWidget);
+
+    // Close Screen 3
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Sarah'), findsOneWidget);
   });
 }

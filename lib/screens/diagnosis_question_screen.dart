@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../features/diagnosis/domain/entities/diagnosis_hypothesis.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'diagnosis_result_screen.dart';
 
 /// Screen 2: Guided Diagnosis Questionnaire Screen.
 /// Collects plain-language ad performance symptoms from small business owners.
@@ -106,17 +108,46 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
       final prevCpa = double.tryParse(_prevCpaController.text.trim());
       final currCpa = double.tryParse(_currCpaController.text.trim());
 
-      // Ready for Screen 3 / Gemini AI
-      debugPrint(
-        'Analyzing campaign: $campaignName on ${_selectedPlatforms.join(', ')}',
-      );
-      debugPrint('Symptoms: $symptoms, Prev CPA: $prevCpa, Curr CPA: $currCpa');
+      final platformsText = _selectedPlatforms.join(', ');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Analyzing "$campaignName" with AdLumen...'),
-          backgroundColor: AppColors.primary,
-          duration: const Duration(seconds: 2),
+      // Formulate realistic plain-language hypothesis based on input
+      String hypothesisTitle = 'Audience Saturation & Creative Fatigue';
+      String testPlanAction = 'Swap to fresh video hook or image variant';
+      String observationText =
+          'Your ad in $platformsText shows clear patterns of creative saturation. When the same audience sees your creative too many times without a fresh visual angle, click-through rates drop and CPA spikes.';
+
+      if (symptoms.toLowerCase().contains('message')) {
+        hypothesisTitle = 'Destination Messaging Drop-off';
+        testPlanAction = 'Test Instagram Direct vs WhatsApp destination';
+        observationText =
+            'Messages dropped significantly. In $platformsText, messaging campaigns often falter when the instant greeting prompt is confusing or the messaging destination is not responsive.';
+      } else if (prevCpa != null && currCpa != null && currCpa > prevCpa) {
+        final pct = (((currCpa - prevCpa) / prevCpa) * 100).round();
+        hypothesisTitle = 'Delivery Shock after Budget Shift';
+        testPlanAction = 'Stabilize daily budget at incremental +15% step';
+        observationText =
+            'CPA increased by ~$pct% (from \$$prevCpa to \$$currCpa). Increasing spend too fast resets Meta\'s learning phase, causing temporary delivery instability.';
+      }
+
+      final generatedHypothesis = DiagnosisHypothesis(
+        id: 'diag-${DateTime.now().millisecondsSinceEpoch}',
+        hypothesis: hypothesisTitle,
+        confidence: 'High',
+        observation: observationText,
+        testPlan: testPlanAction,
+        testDuration: '48 to 72 hours',
+        recommendedBudget: '\$10.00 - \$15.00 / day',
+      );
+
+      // Slide open Screen 3: Diagnosis Result & Test Plan!
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => DiagnosisResultScreen(
+            campaignName: campaignName,
+            platformsText: platformsText,
+            hypothesis: generatedHypothesis,
+          ),
         ),
       );
     }
