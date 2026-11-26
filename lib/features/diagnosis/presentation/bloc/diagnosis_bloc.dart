@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../domain/repositories/diagnosis_repository.dart';
 import 'diagnosis_event.dart';
 import 'diagnosis_state.dart';
@@ -20,7 +21,11 @@ class DiagnosisBloc extends Bloc<DiagnosisEvent, DiagnosisState> {
     SubmitDiagnosisEvent event,
     Emitter<DiagnosisState> emit,
   ) async {
-    emit(const DiagnosisLoading(message: 'AdLumen AI is analyzing your ad symptoms...'));
+    emit(
+      const DiagnosisLoading(
+        message: 'AdLumen AI is analyzing your ad symptoms...',
+      ),
+    );
 
     try {
       final hypothesis = await repository.getDiagnosis(
@@ -31,11 +36,13 @@ class DiagnosisBloc extends Bloc<DiagnosisEvent, DiagnosisState> {
         currentCpa: event.currentCpa,
       );
 
-      emit(DiagnosisSuccess(
-        hypothesis: hypothesis,
-        campaignName: event.adTitle,
-        platformsText: event.platform,
-      ));
+      emit(
+        DiagnosisSuccess(
+          hypothesis: hypothesis,
+          campaignName: event.adTitle,
+          platformsText: event.platform,
+        ),
+      );
     } catch (e) {
       emit(DiagnosisFailure('Failed to analyze ad symptoms: $e'));
     }
@@ -48,4 +55,3 @@ class DiagnosisBloc extends Bloc<DiagnosisEvent, DiagnosisState> {
     emit(const DiagnosisInitial());
   }
 }
-

@@ -25,4 +25,3 @@ class SubmitDiagnosisEvent extends DiagnosisEvent {
 class ResetDiagnosisEvent extends DiagnosisEvent {
   const ResetDiagnosisEvent();
 }
-
