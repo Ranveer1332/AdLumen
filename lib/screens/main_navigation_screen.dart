@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ad_lumen_bottom_nav.dart';
+import 'diagnosis_question_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
 
@@ -26,8 +27,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   void _handleCaseAction(AdCase adCase) {
-    // Handlers for case actions (will be wired to screens 2, 3, 4, 5)
-    debugPrint('Tapped action: ${adCase.actionType} on case: ${adCase.title}');
+    if (adCase.actionType == CaseActionType.continueDiagnosis) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const DiagnosisQuestionScreen(),
+        ),
+      );
+    } else {
+      debugPrint('Tapped action: ${adCase.actionType} on case: ${adCase.title}');
+    }
   }
 
   @override
@@ -41,7 +50,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           HomeScreen(
             onViewAllTap: () => _navigateToTab(1),
             onStartDiagnosis: () {
-              // Wired in Step 2 to open Screen 2 (Questionnaire)
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const DiagnosisQuestionScreen(),
+                ),
+              );
             },
             onCaseActionTap: _handleCaseAction,
           ),

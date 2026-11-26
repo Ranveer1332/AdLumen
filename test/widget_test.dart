@@ -83,6 +83,27 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(actionButton);
     await tester.pumpAndSettle();
+
+    // Verify Screen 2 (Questionnaire) is pushed onto navigation stack
+    expect(find.text('New Investigation'), findsOneWidget);
+    expect(find.text('1. What is the name of this ad campaign?'), findsOneWidget);
+
+    // Verify navigating back to Home
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Sarah'), findsOneWidget);
+
+    // Verify "Start a Diagnosis" hero button also navigates to Screen 2
+    final startDiagnosisButton = find.text('Start a Diagnosis');
+    await tester.ensureVisible(startDiagnosisButton);
+    await tester.pumpAndSettle();
+    await tester.tap(startDiagnosisButton);
+    await tester.pumpAndSettle();
+    expect(find.text('New Investigation'), findsOneWidget);
+
+    // Pop back to Home
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
     expect(find.text('Good morning, Sarah'), findsOneWidget);
   });
 }

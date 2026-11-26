@@ -352,6 +352,63 @@ To ensure AdLumen is maintainable, scalable, and easy to explain to hackathon ju
 | **Complexity** | Simple but buggy UX | Heavy (requires `PageController`, swipe gestures) | Slim, elegant, and beginner-friendly |
 | **Memory Efficiency** | ✅ Low | ⚠️ High | ✅ High for 2 tabs |
 
+---
+
+## Screen 2: Guided Diagnosis Questionnaire Screen (`lib/screens/diagnosis_question_screen.dart`)
+
+### 1. Concepts & Widgets Used
+
+1. **`Navigator.push` & `MaterialPageRoute` (Imperative Screen Navigation):**
+   - In Flutter, navigating to a new screen is like placing a new card on top of a deck.
+   - When the user taps *"Start a Diagnosis"*, we run:
+     ```dart
+     Navigator.push(
+       context,
+       MaterialPageRoute(builder: (context) => const DiagnosisQuestionScreen()),
+     );
+     ```
+   - **`MaterialPageRoute`** provides standard platform animations (slide-up from bottom on iOS, fade-and-slide on Android).
+   - Calling `Navigator.pop(context)` in the AppBar's back button removes the top card and returns the user to the Home screen seamlessly.
+
+2. **`Form` & `GlobalKey<FormState>` (Automated Input Validation):**
+   - Instead of manually writing 15 `if` statements to check if the user entered text, we wrapped the column in a `Form(key: _formKey, child: ...)`.
+   - Each input is a **`TextFormField`** with a `validator:` function.
+   - Calling `_formKey.currentState?.validate()` automatically checks every field at once, turns invalid fields red, and displays helper error messages beneath them!
+
+3. **`TextEditingController` Lifecycle (`initState` and `dispose`):**
+   - A `TextEditingController` reads and controls the text inside a `TextFormField`.
+   - **Critical Memory Rule in Flutter:** Controllers create low-level platform listeners. Whenever a screen closes, you MUST call `.dispose()` on all controllers inside the `dispose()` method. Failing to do so causes a **memory leak**!
+     ```dart
+     @override
+     void dispose() {
+       _campaignNameController.dispose();
+       _symptomsController.dispose();
+       super.dispose();
+     }
+     ```
+
+4. **Multi-Selection with `FilterChip` and Dart `Set<String>`:**
+   - **Why `Set<String>` instead of `String` or `List<String>`?**
+     - Single-select stores a single `String` (picking one replaces the previous).
+     - Multi-select requires a collection. A **`Set`** is ideal because it automatically prevents duplicates and has instant $O(1)$ operations (`contains`, `add`, `remove`).
+   - **The 4 Types of Chips in Flutter:**
+     1. `Chip`: Read-only visual tag.
+     2. `ActionChip`: Acts like a button to trigger a one-off event.
+     3. `ChoiceChip`: Single-select choice (like a radio button).
+     4. **`FilterChip` (What We Chose)**: Specifically designed for **multi-selection** (like checkboxes disguised as sleek modern pills). It features built-in `selected:` boolean and `checkmarkColor` animations!
+   - In AdLumen, selecting multiple symptom chips (*"CPA doubled suddenly"* + *"High frequency / audience fatigue"*) automatically combines them into the text box via `_selectedSymptoms.join('. ')`.
+
+---
+
+### 2. Alternate Options in Flutter
+
+| Criteria | Raw `TextField` | `TextFormField` inside `Form` (Our Choice) | Third-Party Form Builders |
+| :--- | :--- | :--- | :--- |
+| **Input Validation** | ❌ Manual boilerplate code for every field | ✅ Built-in declarative `validator` property | ⚠️ Heavy external package dependency |
+| **Memory Cleanliness** | ⚠️ Easy to forget disposal | ✅ Clear lifecycle pattern via `StatefulWidget` | ⚠️ Abstracted hidden state |
+| **Beginner Friendly** | ❌ Messy validation logic | ✅ Idiomatic standard Flutter | ❌ Complex external API to learn |
+
+
 
 
 
