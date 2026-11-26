@@ -42,3 +42,4 @@ class DiagnosisHypothesisModel extends DiagnosisHypothesis {
     };
   }
 }
+

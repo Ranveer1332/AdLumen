@@ -111,18 +111,3 @@ flutter run
 ```bash
 flutter test
 ```
-
----
-
-## 🎓 For Learning: Returning to the Beginner Checkpoint
-
-If you want to step through building AdLumen again from scratch after exams:
-```bash
-# Switch to the frozen beginner checkpoint
-git checkout learning-checkpoint
-
-# Or create your own branch from it
-git checkout -b my-learning-journey learning-checkpoint
-```
-Every concept is thoroughly explained line-by-line in **[EXPLAINED_CONCEPTS.md](file:///Users/bro_1332/Documents/AdLumen/EXPLAINED_CONCEPTS.md)**.
-For the complete 4-day roadmap and judge defense answers, see **[ROADMAP.md](file:///Users/bro_1332/Documents/AdLumen/ROADMAP.md)**.

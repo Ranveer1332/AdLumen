@@ -48,3 +48,4 @@ class DiagnosisBloc extends Bloc<DiagnosisEvent, DiagnosisState> {
     emit(const DiagnosisInitial());
   }
 }
+
