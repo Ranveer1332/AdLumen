@@ -267,4 +267,91 @@ Flutter's old `BottomNavigationBar` contains awkward legacy quirks (like shiftin
 #### Why NOT Alternative B (Material 3 `NavigationBar`):
 While modern, Flutter's default `NavigationBar` forces an 80px height and insists on drawing an oval background pill behind the selected icon. For our clean, minimal 2-tab design, this pill creates visual clutter. Our custom widget delivers the exact 64px slim profile with zero package dependencies.
 
+---
+
+## Architecture Milestone: Feature-First Clean Architecture Setup
+
+To ensure AdLumen is maintainable, scalable, and easy to explain to hackathon judges, we implemented **Clean Architecture** (Feature-First pattern).
+
+### 1. The 3 Concentric Layers Explained
+
+```
+   ┌─────────────────────────────────────────────────────────┐
+   │                  Presentation Layer                     │
+   │  (Screens, Widgets, BLoCs - "What the user sees & taps")│
+   │                            │                            │
+   │                            ▼                            │
+   │                     Domain Layer                        │
+   │   (Entities & Repository Contracts - "Pure Dart Brain") │
+   │                            ▲                            │
+   │                            │                            │
+   │                      Data Layer                         │
+   │ (Gemini API, Firestore, Cache - "The Cloud Plumbing")   │
+   └─────────────────────────────────────────────────────────┘
+```
+
+#### A. Domain Layer (`lib/features/*/domain/`) — The Heart & Brain
+- **Files Created:** 
+  - [lib/features/diagnosis/domain/entities/diagnosis_hypothesis.dart](file:///Users/bro_1332/Documents/AdLumen/lib/features/diagnosis/domain/entities/diagnosis_hypothesis.dart)
+  - [lib/features/diagnosis/domain/repositories/diagnosis_repository.dart](file:///Users/bro_1332/Documents/AdLumen/lib/features/diagnosis/domain/repositories/diagnosis_repository.dart)
+  - [lib/features/history/domain/repositories/case_history_repository.dart](file:///Users/bro_1332/Documents/AdLumen/lib/features/history/domain/repositories/case_history_repository.dart)
+- **Golden Rule:** **Zero UI imports, zero HTTP packages, zero Firebase packages.** Pure, clean Dart.
+- **Why?** The Domain layer defines *what* our app does (business rules), not *how* data is fetched. If we change from Gemini to another model, or from Firestore to Supabase, the Domain Layer never changes.
+
+#### B. Data Layer (`lib/features/*/data/`) — The External Plumbing
+- Contains remote data sources (Gemini REST/SDK, Cloud Firestore) and local cache fallbacks.
+- Contains the **Repository Implementations** that fulfill the abstract contracts defined in the Domain layer.
+
+#### C. Presentation Layer (`lib/features/*/presentation/`) — The Face
+- Contains the UI screens, custom widgets, and state managers (**BLoC / Cubit**).
+- Listens to Domain use-cases/repositories and converts state into UI widgets.
+
+#### D. Core (`lib/core/`) — Shared Foundations
+- [lib/core/constants/api_constants.dart](file:///Users/bro_1332/Documents/AdLumen/lib/core/constants/api_constants.dart): Gemini endpoint URLs and system prompt guardrails.
+- [lib/core/errors/failures.dart](file:///Users/bro_1332/Documents/AdLumen/lib/core/errors/failures.dart): Uniform, clean error types (`ServerFailure`, `NetworkFailure`, `CacheFailure`).
+
+---
+
+### 2. Why Hackathon Judges Care About This
+1. **Decoupling (The Repository Pattern):** Our UI widgets do NOT talk to the internet directly. They talk to abstract repository contracts (`IDiagnosisRepository`). This allows us to test UI and business logic independently of network conditions.
+2. **Offline Safety:** If Gemini API or Firebase is slow or has network limits, our app can swap to an offline repository fallback with zero UI changes.
+
+---
+
+## Step 1: Bottom Navigation Wiring & History Screen (`lib/screens/main_navigation_screen.dart` & `history_screen.dart`)
+
+### 1. Concepts & Widgets Used
+
+1. **`StatefulWidget` & `setState()` (Widget Lifecycle Fundamentals):**
+   - Up until now, all our widgets were `StatelessWidget`s (they only draw what they are handed, without remembering anything).
+   - `MainNavigationScreen` is our first **`StatefulWidget`**. It needs to remember which tab is currently selected (`int _currentTabIndex = 0;`).
+   - When a user taps a tab, we call `setState(() { _currentTabIndex = index; });`.
+   - **How `setState()` works under the hood:** It tells Flutter's rendering engine: *"The internal data of this widget has changed. Please call `build()` again and repaint the screen."*
+
+2. **`IndexedStack` (Preserving Scroll Position Across Tabs):**
+   - A naive way to switch tabs is:
+     ```dart
+     // ⚠️ Bad approach:
+     body: _currentTabIndex == 0 ? const HomeScreen() : const HistoryScreen(),
+     ```
+     The problem with `if/else` is that every time the user taps "History", Flutter **destroys** the `HomeScreen` completely. When they tap back to "Home", Flutter rebuilds it from scratch, losing where the user was scrolled!
+   - **`IndexedStack` solves this:** It stacks both screens in memory like sheets of paper and only shows the sheet at `index`. When you switch between Home and History, both screens retain their exact scroll positions!
+
+3. **Callback Lifting (`ValueChanged<int>`, `VoidCallback`):**
+   - In `HomeScreen`, when the user taps *"View all >"* on the Recent Cases header, it triggers `onViewAllTap`.
+   - `MainNavigationScreen` receives this callback and runs `_navigateToTab(1)`.
+   - The user seamlessly transitions from the Home section header directly to the History screen!
+
+---
+
+### 2. Alternate Options in Flutter
+
+| Criteria | Conditional Rendering (`if/else`) | `PageView` with TabBar | `IndexedStack` (Our Choice) |
+| :--- | :--- | :--- | :--- |
+| **State & Scroll Retention** | ❌ Destroys and recreates screen on every tap | ✅ Preserves state with `AutomaticKeepAliveClientMixin` | ✅ Automatically preserves scroll & state with zero boilerplate |
+| **Complexity** | Simple but buggy UX | Heavy (requires `PageController`, swipe gestures) | Slim, elegant, and beginner-friendly |
+| **Memory Efficiency** | ✅ Low | ⚠️ High | ✅ High for 2 tabs |
+
+
+
 

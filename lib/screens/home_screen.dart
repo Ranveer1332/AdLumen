@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
-import '../widgets/ad_lumen_bottom_nav.dart';
 import '../widgets/greeting_section.dart';
 import '../widgets/guided_investigation_card.dart';
 import '../widgets/home_header.dart';
@@ -19,7 +18,18 @@ import '../widgets/recent_cases_header.dart';
 /// - Element 6: "New to AdLumen?" Guidance & Safety Card
 /// - Element 7: Two-Tab Bottom Navigation Bar
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onStartDiagnosis;
+  final VoidCallback? onViewAllTap;
+  final ValueChanged<AdCase>? onCaseActionTap;
+  final VoidCallback? onProfileTap;
+
+  const HomeScreen({
+    super.key,
+    this.onStartDiagnosis,
+    this.onViewAllTap,
+    this.onCaseActionTap,
+    this.onProfileTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,21 +37,13 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      bottomNavigationBar: AdLumenBottomNav(
-        currentIndex: 0,
-        onTabSelected: (index) {
-          // Tab selection callback (index 0 = Home, index 1 = History)
-        },
-      ),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             // Element 1: Top Header Bar
             HomeHeader(
-              onProfileTap: () {
-                // Clickable profile button without navigation
-              },
+              onProfileTap: onProfileTap ?? () {},
             ),
 
             // Scrollable main content area
@@ -58,17 +60,13 @@ class HomeScreen extends StatelessWidget {
 
                     // Element 3: Hero Action Card (Guided Investigation)
                     GuidedInvestigationCard(
-                      onStartDiagnosis: () {
-                        // Clickable button without navigation
-                      },
+                      onStartDiagnosis: onStartDiagnosis ?? () {},
                     ),
                     const SizedBox(height: 24),
 
                     // Element 4: Recent Cases Section Header
                     RecentCasesHeader(
-                      onViewAllTap: () {
-                        // Clickable link without navigation
-                      },
+                      onViewAllTap: onViewAllTap ?? () {},
                     ),
                     const SizedBox(height: 12),
 
@@ -78,9 +76,7 @@ class HomeScreen extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: RecentCaseCard(
                           adCase: c,
-                          onActionTap: () {
-                            // Clickable action button without navigation
-                          },
+                          onActionTap: () => onCaseActionTap?.call(c),
                         ),
                       ),
                     ),

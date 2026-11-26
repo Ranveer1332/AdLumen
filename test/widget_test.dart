@@ -67,11 +67,15 @@ void main() {
     expect(find.byIcon(Icons.home_rounded), findsOneWidget);
     expect(find.byIcon(Icons.history_rounded), findsOneWidget);
 
-    // Verify tapping navigation tabs
+    // Verify tapping navigation tabs switches between Home and History
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
+    expect(find.text('Diagnostic History'), findsOneWidget);
+    expect(find.text('4 saved investigations'), findsOneWidget);
+
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
+    expect(find.text('Good morning, Sarah'), findsOneWidget);
 
     // Verify case action buttons are clickable without errors
     final actionButton = find.text('Continue diagnosis');

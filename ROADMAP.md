@@ -91,11 +91,11 @@ Because we enforce the **Repository Pattern**:
 - [x] Home Header, Greeting Section, Hero Guided Card, Recent Cases Header, Recent Case Cards.
 - [x] **Element 6:** "New to AdLumen?" Reassurance & Safety Card.
 - [x] **Element 7:** Bottom Navigation Bar (`Home` & `History` tabs).
-- [ ] Set up Clean Architecture directory tree (`core/`, `features/diagnosis/`, `features/history/`).
+- [x] Set up Clean Architecture directory tree (`core/`, `features/diagnosis/`, `features/history/`).
 
 ### **Day 2: November 26 — BLoC, Gemini API & Async Programming**
 - [ ] Add dependencies: `flutter_bloc` and `google_generative_ai` (or HTTP REST client).
-- [ ] **Domain Layer:** Define `DiagnosisHypothesis` entity and `IDiagnosisRepository` contract.
+- [x] **Domain Layer:** Define `DiagnosisHypothesis` entity and `IDiagnosisRepository` contract.
 - [ ] **Data Layer (Gemini):** Implement `GeminiDiagnosisDataSource` to send structured ad prompt (metric changes, audience, budget) and parse returned hypotheses.
 - [ ] **Presentation Layer (BLoC):** Build `DiagnosisBloc` (Events $\rightarrow$ State transitions: `Loading` spinner $\rightarrow$ `Loaded` hypothesis card).
 - [ ] **Diagnosis UI:** Build Screen 2 (Question input flow) & Screen 3 (Hypothesis & Test Plan display).

@@ -76,5 +76,17 @@ class AdCase {
       actionType: CaseActionType.addTestResults,
       isSamplePreview: true,
     ),
+    AdCase(
+      id: 'case-workshop-roas',
+      title: 'B2B Workshop Signups – Broad vs Lookalike',
+      platform: 'Meta Ads',
+      lastUpdatedText: 'Updated Oct 14',
+      statusText: 'Results submitted',
+      statusType: CaseStatusType.resultsSubmitted,
+      stepDescription: 'Outcome recorded: Broad audience ROAS +18%',
+      actionLabel: 'View test results',
+      actionType: CaseActionType.viewTestResults,
+      isSamplePreview: true,
+    ),
   ];
 }
