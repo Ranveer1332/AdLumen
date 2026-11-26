@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'features/history/data/repositories/case_history_repository_impl.dart';
+import 'features/history/domain/repositories/case_history_repository.dart';
+import 'features/history/presentation/bloc/history_bloc.dart';
+import 'features/history/presentation/bloc/history_event.dart';
 import 'screens/main_navigation_screen.dart';
 import 'theme/app_colors.dart';
 
@@ -7,24 +12,32 @@ void main() {
 }
 
 class AdLumenApp extends StatelessWidget {
-  const AdLumenApp({super.key});
+  final ICaseHistoryRepository? historyRepository;
+
+  const AdLumenApp({super.key, this.historyRepository});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'AdLumen',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        scaffoldBackgroundColor: AppColors.surface,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          surface: AppColors.surface,
-          primary: AppColors.primary,
-          secondary: AppColors.secondary,
+    return BlocProvider(
+      create: (context) => HistoryBloc(
+        repository: historyRepository ?? CaseHistoryRepositoryImpl(),
+      )..add(const LoadHistoryEvent()),
+      child: MaterialApp(
+        title: 'AdLumen',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          scaffoldBackgroundColor: AppColors.surface,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppColors.primary,
+            surface: AppColors.surface,
+            primary: AppColors.primary,
+            secondary: AppColors.secondary,
+            error: AppColors.error,
+          ),
+          useMaterial3: true,
         ),
-        useMaterial3: true,
+        home: const MainNavigationScreen(),
       ),
-      home: const MainNavigationScreen(),
     );
   }
 }

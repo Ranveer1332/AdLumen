@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../features/history/presentation/bloc/history_bloc.dart';
+import '../features/history/presentation/bloc/history_state.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../widgets/greeting_section.dart';
@@ -14,7 +17,7 @@ import '../widgets/recent_cases_header.dart';
 /// - Element 2: Greeting & Trust Banner
 /// - Element 3: Hero Action Card (Guided Investigation)
 /// - Element 4: Recent Cases Section Header
-/// - Element 5: Recent Case Cards
+/// - Element 5: Recent Case Cards (connected reactively to HistoryBloc)
 /// - Element 6: "New to AdLumen?" Guidance & Safety Card
 /// - Element 7: Two-Tab Bottom Navigation Bar
 class HomeScreen extends StatelessWidget {
@@ -33,8 +36,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sampleCases = AdCase.sampleCases;
-
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -70,21 +71,35 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    // Element 5: Recent Case Cards
-                    ...sampleCases.map(
-                      (c) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: RecentCaseCard(
-                          adCase: c,
-                          onActionTap: () => onCaseActionTap?.call(c),
-                        ),
-                      ),
+                    // Element 5: Recent Case Cards connected to HistoryBloc
+                    BlocBuilder<HistoryBloc, HistoryState>(
+                      builder: (context, state) {
+                        final cases = state is HistoryLoaded
+                            ? state.cases
+                            : AdCase.sampleCases;
+
+                        return Column(
+                          children: cases
+                              .take(3)
+                              .map(
+                                (adCase) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: RecentCaseCard(
+                                    adCase: adCase,
+                                    onActionTap: () =>
+                                        onCaseActionTap?.call(adCase),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        );
+                      },
                     ),
+                    const SizedBox(height: 12),
 
                     // Element 6: "New to AdLumen?" Guidance & Safety Card
-                    const SizedBox(height: 8),
                     const NewUserGuidanceCard(),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),

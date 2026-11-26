@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../features/history/presentation/bloc/history_bloc.dart';
+import '../features/history/presentation/bloc/history_state.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -7,6 +10,7 @@ import '../widgets/recent_case_card.dart';
 
 /// Screen 6: Case History Screen.
 /// Displays all past diagnostic cases, active test plans, and submitted results.
+/// Connected reactively to [HistoryBloc].
 class HistoryScreen extends StatelessWidget {
   final ValueChanged<AdCase>? onCaseActionTap;
 
@@ -14,8 +18,6 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final allCases = AdCase.sampleCases;
-
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -26,92 +28,86 @@ class HistoryScreen extends StatelessWidget {
 
             // Scrollable Cases List
             Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title Section
-                    Text(
-                      'Diagnostic History',
-                      style: AppTypography.headlineLg.copyWith(
-                        color: AppColors.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Review your past investigations, saved test plans, and recorded outcomes.',
-                      style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
+              child: BlocBuilder<HistoryBloc, HistoryState>(
+                builder: (context, state) {
+                  final allCases = state is HistoryLoaded
+                      ? state.cases
+                      : AdCase.sampleCases;
 
-                    // Filter pill summary
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(9999),
-                        border: Border.all(
-                          color: AppColors.surfaceContainerHigh,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.folder_open_outlined,
-                            size: 16,
-                            color: AppColors.primary,
+                  return SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Title Section
+                        Text(
+                          'Diagnostic History',
+                          style: AppTypography.headlineLg.copyWith(
+                            color: AppColors.onSurface,
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '${allCases.length} saved investigations',
-                            style: AppTypography.labelMd.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Review your past investigations, saved test plans, and recorded outcomes.',
+                          style: AppTypography.bodyMd.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Filter pill summary
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(9999),
+                            border: Border.all(
+                              color: AppColors.surfaceContainerHigh,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // List of Case Cards
-                    ...allCases.map(
-                      (c) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: RecentCaseCard(
-                          adCase: c,
-                          onActionTap: () => onCaseActionTap?.call(c),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.filter_list_rounded,
+                                size: 16,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '${allCases.length} saved investigations',
+                                style: AppTypography.labelMd.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
+                        const SizedBox(height: 16),
 
-                    const SizedBox(height: 16),
-
-                    // Reassurance footnote
-                    Center(
-                      child: Text(
-                        'Tests are executed manually in Meta Ads Manager.\nAdLumen never modifies your live campaigns.',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.bodySm.copyWith(
-                          color: AppColors.metadataText,
-                          height: 1.4,
+                        // List of Case Cards
+                        ...allCases.map(
+                          (adCase) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: RecentCaseCard(
+                              adCase: adCase,
+                              onActionTap: () => onCaseActionTap?.call(adCase),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 24),
+                      ],
                     ),
-                    const SizedBox(height: 24),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],
@@ -126,60 +122,33 @@ class HistoryScreen extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
-          bottom: BorderSide(color: AppColors.subtleBorder, width: 1),
+          bottom: BorderSide(
+            color: AppColors.subtleBorder,
+            width: 1,
+          ),
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryContainer],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x33005C55),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.auto_graph_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'AdLumen',
-                style: AppTypography.headlineSm.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ],
-          ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(9999),
+              color: AppColors.secondaryContainer,
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(
-              'HISTORY',
-              style: AppTypography.labelSm.copyWith(
-                color: AppColors.primary,
-                letterSpacing: 0.8,
-              ),
+            child: const Icon(
+              Icons.history_rounded,
+              color: AppColors.primary,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'Case Archive',
+            style: AppTypography.headlineSm.copyWith(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

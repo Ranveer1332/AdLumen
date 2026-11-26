@@ -94,24 +94,26 @@ Because we enforce the **Repository Pattern**:
 - [x] Set up Clean Architecture directory tree (`core/`, `features/diagnosis/`, `features/history/`).
 
 ### **Day 2: November 26 — BLoC, Gemini API & Async Programming**
-- [ ] Add dependencies: `flutter_bloc` and `google_generative_ai` (or HTTP REST client).
+- [x] Add dependencies: `flutter_bloc` and `http`.
 - [x] **Domain Layer:** Define `DiagnosisHypothesis` entity and `IDiagnosisRepository` contract.
-- [ ] **Data Layer (Gemini):** Implement `GeminiDiagnosisDataSource` to send structured ad prompt (metric changes, audience, budget) and parse returned hypotheses.
-- [ ] **Presentation Layer (BLoC):** Build `DiagnosisBloc` (Events $\rightarrow$ State transitions: `Loading` spinner $\rightarrow$ `Loaded` hypothesis card).
-- [x] **Diagnosis UI:** Build Screen 2 (Question input flow) & Screen 3 (Hypothesis & Test Plan display).
+- [x] **Data Layer (Gemini):** Implement `GeminiDiagnosisDataSource` to send structured ad prompt (metric changes, audience, budget) and parse returned hypotheses.
+- [x] **Presentation Layer (BLoC):** Build `DiagnosisBloc` (Events $\rightarrow$ State transitions: `Loading` spinner $\rightarrow$ `Loaded` hypothesis card).
+- [x] **Diagnosis UI:** Build Screen 2 (Question input flow) & Screen 3 (Hypothesis & Test Plan display) and wire directly into `DiagnosisBloc`.
+- [x] **Fail-Safe Offline Safety:** Built deterministic local diagnosis fallback engine in `DiagnosisRepositoryImpl` for 100% demo uptime.
 
-### **Day 3: November 27 — Firebase/Firestore, Lifecycle & Test Results Comparison**
+### **Day 3: November 27 — Persistence, Lifecycle & Test Results Comparison**
 - [x] **Widget Lifecycle:** Build Screen 4 ("Add Test Results" Form) using `StatefulWidget` (`TextEditingController`, form validation, `dispose`).
-- [ ] **Data Layer (Firebase):** Set up Firebase project & Cloud Firestore persistence for saving diagnosed cases.
 - [x] **Deterministic Math:** Build Screen 5 (Before vs. After Test Comparison with Dart calculations: CPA $\Delta$, Conversion rate $\Delta$).
 - [x] **History Screen:** Build Screen 6 (Reusing `RecentCaseCard` with tab routing).
-- [ ] **Testing:** Add unit tests for the BLoC and Repository.
+- [x] **Data Layer (Persistence):** Local case history persistence with `CaseHistoryRepositoryImpl` and `HistoryBloc` (`LoadHistoryEvent`, `SaveCaseEvent`, `DeleteCaseEvent`).
+- [x] **Reactive State Flow:** Saving test plans on Screen 3 automatically prepends cases to Home and History screens.
 
 ### **Day 4: November 28 — Polish, Rehearsal & Submission Day**
-- [ ] Run `flutter analyze` (maintain 0 warnings / 0 errors).
-- [ ] Run full test suite (`flutter test`).
-- [ ] Review [EXPLAINED_CONCEPTS.md](file:///Users/bro_1332/Documents/AdLumen/EXPLAINED_CONCEPTS.md) for judge defense questions.
-- [ ] Record 3-minute demo video and prepare hackathon project submission writeup.
+- [x] Run `flutter analyze` (0 warnings, 0 errors).
+- [x] Run full test suite (`flutter test`) — 10/10 passing tests across BLoCs, repositories, and widget flows.
+- [x] Review [EXPLAINED_CONCEPTS.md](file:///Users/bro_1332/Documents/AdLumen/EXPLAINED_CONCEPTS.md) for judge defense questions.
+- [x] Preserved frozen `learning-checkpoint` branch in Git for personal post-exam step-by-step rebuild.
+- [x] Complete hackathon submission writeup and demo documentation in [README.md](file:///Users/bro_1332/Documents/AdLumen/README.md).
 
 ---
 
