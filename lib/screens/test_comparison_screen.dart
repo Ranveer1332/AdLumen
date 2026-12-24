@@ -49,10 +49,7 @@ class TestComparisonScreen extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.close_rounded,
-            color: AppColors.onSurface,
-          ),
+          icon: const Icon(Icons.close_rounded, color: AppColors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -126,7 +123,10 @@ class TestComparisonScreen extends StatelessWidget {
                     // Return all the way to Home/History
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
-                  icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                  icon: const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 20,
+                  ),
                   label: Text(
                     'Save Outcome & Mark Case Complete',
                     style: AppTypography.labelLg.copyWith(
@@ -180,9 +180,12 @@ class TestComparisonScreen extends StatelessWidget {
     required double baselineCpa,
     required double testCpa,
   }) {
-    final bgColor = isWinner ? AppColors.emeraldBadgeBg : AppColors.amberBadgeBg;
-    final textColor =
-        isWinner ? AppColors.emeraldBadgeText : AppColors.amberBadgeText;
+    final bgColor = isWinner
+        ? AppColors.emeraldBadgeBg
+        : AppColors.amberBadgeBg;
+    final textColor = isWinner
+        ? AppColors.emeraldBadgeText
+        : AppColors.amberBadgeText;
     final icon = isWinner ? Icons.trending_down_rounded : Icons.info_outline;
     final verdictTitle = isWinner
         ? 'Winning Test: CPA Reduced by ${pctImprovement.toStringAsFixed(1)}%'
