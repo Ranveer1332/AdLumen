@@ -52,8 +52,8 @@ flowchart TD
 
     DiagBloc --> DiagRepo
     HistBloc --> HistRepo
-    DiagRepo <|.. DiagImpl
-    HistRepo <|.. HistImpl
+    DiagImpl -.->|"implements"| DiagRepo
+    HistImpl -.->|"implements"| HistRepo
     DiagImpl --> Gemini
     DiagImpl --> Entity
     Gemini --> Model
