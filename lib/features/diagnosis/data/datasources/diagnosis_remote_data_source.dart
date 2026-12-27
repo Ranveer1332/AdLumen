@@ -43,7 +43,7 @@ class GeminiDiagnosisDataSource implements IDiagnosisRemoteDataSource {
     }
 
     final url = Uri.parse(
-      '${ApiConstants.geminiBaseUrl}/models/${ApiConstants.geminiModel}:generateContent?key=$apiKey',
+      '${ApiConstants.geminiBaseUrl}/models/${ApiConstants.geminiModel}:generateContent',
     );
 
     final prompt =
@@ -57,7 +57,7 @@ Analyze the following Meta ad performance issue:
 - Baseline / Previous CPA: ${previousCpa != null ? '₹$previousCpa' : 'Not specified'}
 - Current / Spike CPA: ${currentCpa != null ? '₹$currentCpa' : 'Not specified'}
 
-Return ONLY a valid JSON object with EXACTLY this structure:
+Return ONLY a valid JSON object with ALL string values and EXACTLY this structure:
 {
   "hypothesis": "Short plain-language title of the most likely root cause",
   "confidence": "High",
@@ -66,6 +66,7 @@ Return ONLY a valid JSON object with EXACTLY this structure:
   "testDuration": "48 to 72 hours",
   "recommendedBudget": "₹500 - ₹1,000 / day"
 }
+Use only "High", "Moderate", or "Exploratory" for "confidence", and include "₹" in "recommendedBudget".
 ''';
 
     final requestBody = jsonEncode({
@@ -83,11 +84,16 @@ Return ONLY a valid JSON object with EXACTLY this structure:
       },
     });
 
-    final response = await client.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: requestBody,
-    );
+    final response = await client
+        .post(
+          url,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: requestBody,
+        )
+        .timeout(const Duration(seconds: 20));
 
     if (response.statusCode != 200) {
       throw ServerFailure(

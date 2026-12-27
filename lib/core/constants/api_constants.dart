@@ -4,8 +4,9 @@ class ApiConstants {
   static const String geminiBaseUrl =
       'https://generativelanguage.googleapis.com/v1beta';
 
-  /// Default lightweight, high-speed model for diagnosis generation.
-  static const String geminiModel = 'gemini-1.5-flash';
+  /// Default lightweight, high-speed model alias for diagnosis generation.
+  /// (`gemini-1.5-flash` was retired; `gemini-flash-lite-latest` responds in ~1-2s.)
+  static const String geminiModel = 'gemini-flash-lite-latest';
 
   /// System instructions enforcing AdLumen's product boundaries:
   /// - Plain, non-jargon language for non-technical small business owners.

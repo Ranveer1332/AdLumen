@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:ad_lumen/features/diagnosis/data/datasources/diagnosis_remote_data_source.dart';
+import 'package:ad_lumen/features/diagnosis/data/models/diagnosis_hypothesis_model.dart';
 import 'package:ad_lumen/features/diagnosis/data/repositories/diagnosis_repository_impl.dart';
 import 'package:ad_lumen/features/diagnosis/domain/entities/diagnosis_hypothesis.dart';
 import 'package:ad_lumen/features/diagnosis/domain/repositories/diagnosis_repository.dart';
@@ -37,6 +41,19 @@ class _MockFailureDiagnosisRepository implements IDiagnosisRepository {
     double? currentCpa,
   }) async {
     throw Exception('Unexpected repository error');
+  }
+}
+
+class _OfflineRemoteDataSource implements IDiagnosisRemoteDataSource {
+  @override
+  Future<DiagnosisHypothesisModel> getGeminiDiagnosis({
+    required String adTitle,
+    required String platform,
+    required String symptomDescription,
+    double? previousCpa,
+    double? currentCpa,
+  }) async {
+    throw const SocketException('No internet connection');
   }
 }
 
@@ -117,6 +134,25 @@ void main() {
 
         expect(result.hypothesis, contains('Messaging'));
         expect(result.recommendedBudget, contains('₹'));
+      },
+    );
+
+    test(
+      'DiagnosisRepositoryImpl falls back locally on SocketException (offline)',
+      () async {
+        final repo = DiagnosisRepositoryImpl(
+          remoteDataSource: _OfflineRemoteDataSource(),
+        );
+        final result = await repo.getDiagnosis(
+          adTitle: 'Budget Test',
+          platform: 'Facebook Feed',
+          symptomDescription: 'CPA spiked after scaling budget',
+          previousCpa: 200,
+          currentCpa: 300,
+        );
+
+        expect(result.hypothesis, 'Delivery Shock after Budget Shift');
+        expect(result.observation, contains('~50%'));
       },
     );
   });

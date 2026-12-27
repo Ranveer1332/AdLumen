@@ -38,6 +38,20 @@ void main() {
       expect(model.testDuration, '48 to 72 hours');
       expect(model.recommendedBudget, contains('₹'));
     });
+
+    test('fromJson handles numeric confidence and budget returned by Gemini', () {
+      final model = DiagnosisHypothesisModel.fromJson({
+        'hypothesis': 'Checkout friction',
+        'confidence': 0.85,
+        'observation': 'High drop-off at WhatsApp redirect.',
+        'testPlan': 'Test Instagram DM CTA',
+        'testDuration': '7 days',
+        'recommendedBudget': 600.0,
+      });
+
+      expect(model.confidence, 'High');
+      expect(model.recommendedBudget, '₹600 / day');
+    });
   });
 
   group('GeminiDiagnosisDataSource HTTP & Parsing Tests', () {
@@ -89,7 +103,7 @@ void main() {
       );
 
       expect(capturedRequest.method, 'POST');
-      expect(capturedRequest.url.queryParameters['key'], 'test-key-123');
+      expect(capturedRequest.headers['x-goog-api-key'], 'test-key-123');
       expect(capturedRequest.headers['Content-Type'], contains('application/json'));
       expect(capturedRequest.body, contains('Diwali Sale'));
       expect(capturedRequest.body, contains('₹450.0'));

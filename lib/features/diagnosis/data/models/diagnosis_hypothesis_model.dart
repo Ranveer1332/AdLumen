@@ -11,24 +11,49 @@ class DiagnosisHypothesisModel extends DiagnosisHypothesis {
     required super.recommendedBudget,
   });
 
+  static String _asString(dynamic value, String fallback) {
+    if (value == null) return fallback;
+    final text = value.toString().trim();
+    return text.isEmpty ? fallback : text;
+  }
+
+  static String _parseConfidence(dynamic value) {
+    if (value is num) {
+      if (value >= 0.75) return 'High';
+      if (value >= 0.45) return 'Moderate';
+      return 'Exploratory';
+    }
+    return _asString(value, 'High');
+  }
+
+  static String _parseBudget(dynamic value) {
+    if (value is num) {
+      return '₹${value.toStringAsFixed(0)} / day';
+    }
+    return _asString(value, '₹500 - ₹1,000 / day');
+  }
+
   factory DiagnosisHypothesisModel.fromJson(Map<String, dynamic> json) {
     return DiagnosisHypothesisModel(
-      id:
-          json['id'] as String? ??
-          'diag-${DateTime.now().millisecondsSinceEpoch}',
-      hypothesis:
-          json['hypothesis'] as String? ??
-          'Audience Saturation & Creative Fatigue',
-      confidence: json['confidence'] as String? ?? 'High',
-      observation:
-          json['observation'] as String? ??
-          'Ad performance signals indicate saturation or delivery shock.',
-      testPlan:
-          json['testPlan'] as String? ??
-          'Swap to fresh video hook or test an alternate creative format.',
-      testDuration: json['testDuration'] as String? ?? '48 to 72 hours',
-      recommendedBudget:
-          json['recommendedBudget'] as String? ?? '₹500 - ₹1,000 / day',
+      id: _asString(
+        json['id'],
+        'diag-${DateTime.now().millisecondsSinceEpoch}',
+      ),
+      hypothesis: _asString(
+        json['hypothesis'],
+        'Audience Saturation & Creative Fatigue',
+      ),
+      confidence: _parseConfidence(json['confidence']),
+      observation: _asString(
+        json['observation'],
+        'Ad performance signals indicate saturation or delivery shock.',
+      ),
+      testPlan: _asString(
+        json['testPlan'],
+        'Swap to fresh video hook or test an alternate creative format.',
+      ),
+      testDuration: _asString(json['testDuration'], '48 to 72 hours'),
+      recommendedBudget: _parseBudget(json['recommendedBudget']),
     );
   }
 
