@@ -1,5 +1,6 @@
 import 'package:ad_lumen/main.dart';
 import 'package:ad_lumen/screens/diagnosis_result_screen.dart';
+import 'package:ad_lumen/screens/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,7 +8,9 @@ void main() {
   testWidgets(
     'End-to-end flow: Screen 2 submits via DiagnosisBloc, opens Screen 3, and saves to HistoryBloc',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const AdLumenApp());
+      await tester.pumpWidget(
+        const AdLumenApp(home: MainNavigationScreen()),
+      );
       await tester.pumpAndSettle();
 
       // Open Screen 2 from Home hero button

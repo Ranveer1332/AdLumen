@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ad_lumen/main.dart';
+import 'package:ad_lumen/screens/main_navigation_screen.dart';
 
 void main() {
   testWidgets('AdLumen Home screen renders Elements 1 through 7',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const AdLumenApp());
+    await tester.pumpWidget(
+      const AdLumenApp(home: MainNavigationScreen()),
+    );
     await tester.pumpAndSettle();
 
     // Verify Element 1: Header

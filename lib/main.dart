@@ -5,7 +5,7 @@ import 'features/history/data/repositories/case_history_repository_impl.dart';
 import 'features/history/domain/repositories/case_history_repository.dart';
 import 'features/history/presentation/bloc/history_bloc.dart';
 import 'features/history/presentation/bloc/history_event.dart';
-import 'screens/main_navigation_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_colors.dart';
 
 void main() {
@@ -14,8 +14,9 @@ void main() {
 
 class AdLumenApp extends StatelessWidget {
   final ICaseHistoryRepository? historyRepository;
+  final Widget? home;
 
-  const AdLumenApp({super.key, this.historyRepository});
+  const AdLumenApp({super.key, this.historyRepository, this.home});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,7 @@ class AdLumenApp extends StatelessWidget {
           ),
           useMaterial3: true,
         ),
-        home: const MainNavigationScreen(),
+        home: home ?? const SplashScreen(),
       ),
     );
   }

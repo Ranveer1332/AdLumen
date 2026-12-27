@@ -62,6 +62,9 @@ flowchart TD
 ### Key Project Structure
 
 ```text
+assets/
+├── icon/app_icon.png                     # Master app launcher icon
+└── images/                               # Branded emblem & logo for splash/header
 lib/
 ├── core/
 │   ├── constants/api_constants.dart      # Gemini base URL, model alias & system prompt
@@ -88,6 +91,7 @@ lib/
 
 | Screen | File | Purpose |
 | :--- | :--- | :--- |
+| **Splash** | `lib/screens/splash_screen.dart` | Branded fade/scale launch screen transitioning to `MainNavigationScreen` |
 | **Root Shell** | `lib/screens/main_navigation_screen.dart` | `IndexedStack` bottom-nav shell (Home & History) and action routing |
 | **1. Home** | `lib/screens/home_screen.dart` | Trust banner, hero diagnosis CTA, reactive top 3 recent cases (`HistoryBloc`) |
 | **2. Questionnaire** | `lib/screens/diagnosis_question_screen.dart` | `Form` validation, multi-select `FilterChip`s, `₹` CPA inputs, `BlocConsumer<DiagnosisBloc>` |
@@ -147,7 +151,8 @@ flutter test
 
 Latest verification results on `my-build`:
 - **`flutter analyze`:** `No issues found!`
-- **`flutter test`:** **`21 / 21` tests passing**
+- **`flutter test`:** **`22 / 22` tests passing**
+  - `test/splash_screen_test.dart` — branded splash screen render and transition to `MainNavigationScreen`
   - `test/diagnosis_bloc_test.dart` — initial, loading, success, failure, reset, missing-key & `SocketException` offline fallback
   - `test/diagnosis_json_test.dart` — `fromJson`/`toJson` round-trip, missing/`null` & numeric field parsing, mocked `POST` header/UTF-8 fenced-JSON parsing, non-200 & malformed JSON `ServerFailure`
   - `test/history_bloc_test.dart` — load, prepend/update without duplicates, delete
@@ -160,5 +165,4 @@ Latest verification results on `my-build`:
 ## Planned Next Improvements
 
 - Swap `CaseHistoryRepositoryImpl` from in-memory storage to **Firebase Cloud Firestore** (or local persistence) behind `ICaseHistoryRepository`.
-- Add branded splash screen and platform launcher icons on `my-build`.
 - Move Gemini API requests behind a backend proxy for production key protection.
