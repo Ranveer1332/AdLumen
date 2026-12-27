@@ -55,4 +55,10 @@ class AppColors {
   static const Color slateBadgeBg = Color(0xFFE2E8F0);
   static const Color slateBadgeText = Color(0xFF475569);
   static const Color slateBadgeDot = Color(0xFF0F766E);
+
+  // Error & Alert
+  static const Color error = Color(0xFFBA1A1A);
+  static const Color onError = Color(0xFFFFFFFF);
+  static const Color errorContainer = Color(0xFFFFDAD6);
+  static const Color onErrorContainer = Color(0xFF410002);
 }

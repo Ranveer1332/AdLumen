@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/diagnosis/domain/entities/diagnosis_hypothesis.dart';
+import '../features/history/presentation/bloc/history_bloc.dart';
+import '../features/history/presentation/bloc/history_event.dart';
+import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
@@ -84,6 +88,30 @@ class DiagnosisResultScreen extends StatelessWidget {
                 height: 52,
                 child: ElevatedButton.icon(
                   onPressed: () {
+                    try {
+                      context.read<HistoryBloc>().add(
+                        SaveCaseEvent(
+                          AdCase(
+                            id: hypothesis.id,
+                            title: campaignName,
+                            platform: platformsText.isEmpty
+                                ? 'Meta Ads'
+                                : platformsText,
+                            lastUpdatedText: 'Just now',
+                            statusText: 'Ready to run',
+                            statusType: CaseStatusType.readyToRun,
+                            stepDescription:
+                                'Test plan saved • ${hypothesis.hypothesis}',
+                            actionLabel: 'View test plan',
+                            actionType: CaseActionType.viewTestPlan,
+                            isSamplePreview: false,
+                          ),
+                        ),
+                      );
+                    } catch (_) {
+                      // Allows rendering standalone in isolated tests without HistoryBloc.
+                    }
+
                     onSaveToHistory?.call();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(

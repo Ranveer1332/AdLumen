@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../features/history/presentation/bloc/history_bloc.dart';
+import '../features/history/presentation/bloc/history_event.dart';
+import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
@@ -112,6 +116,31 @@ class TestComparisonScreen extends StatelessWidget {
                 height: 52,
                 child: ElevatedButton.icon(
                   onPressed: () {
+                    final verdict = isWinner
+                        ? 'CPA reduced ${pctImprovement.toStringAsFixed(1)}% (₹${baselineCpa.toStringAsFixed(0)} → ₹${testCpa.toStringAsFixed(0)})'
+                        : 'Higher CPA observed (₹${baselineCpa.toStringAsFixed(0)} → ₹${testCpa.toStringAsFixed(0)})';
+
+                    try {
+                      context.read<HistoryBloc>().add(
+                        SaveCaseEvent(
+                          AdCase(
+                            id: 'outcome-${caseTitle.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}',
+                            title: caseTitle,
+                            platform: 'Meta Ads',
+                            lastUpdatedText: 'Just now',
+                            statusText: 'Results submitted',
+                            statusType: CaseStatusType.resultsSubmitted,
+                            stepDescription: 'Outcome recorded: $verdict',
+                            actionLabel: 'View test results',
+                            actionType: CaseActionType.viewTestResults,
+                            isSamplePreview: false,
+                          ),
+                        ),
+                      );
+                    } catch (_) {
+                      // Allows rendering standalone in isolated tests without HistoryBloc.
+                    }
+
                     onSaveOutcome?.call();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(

@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../features/diagnosis/domain/entities/diagnosis_hypothesis.dart';
+import '../features/diagnosis/data/repositories/diagnosis_repository_impl.dart';
+import '../features/diagnosis/domain/repositories/diagnosis_repository.dart';
+import '../features/diagnosis/presentation/bloc/diagnosis_bloc.dart';
+import '../features/diagnosis/presentation/bloc/diagnosis_event.dart';
+import '../features/diagnosis/presentation/bloc/diagnosis_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'diagnosis_result_screen.dart';
 
 /// Screen 2: Guided Diagnosis Questionnaire Screen.
-/// Collects plain-language ad performance symptoms from small business owners.
+/// Collects plain-language ad performance symptoms from small business owners
+/// and dispatches diagnosis requests through [DiagnosisBloc].
 class DiagnosisQuestionScreen extends StatefulWidget {
-  const DiagnosisQuestionScreen({super.key});
+  final IDiagnosisRepository? repository;
+  final DiagnosisBloc? bloc;
+
+  const DiagnosisQuestionScreen({super.key, this.repository, this.bloc});
 
   @override
   State<DiagnosisQuestionScreen> createState() =>
@@ -17,6 +26,9 @@ class DiagnosisQuestionScreen extends StatefulWidget {
 
 class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  late final DiagnosisBloc _diagnosisBloc;
+  bool _ownsBloc = false;
 
   // Text Controllers
   late final TextEditingController _campaignNameController;
@@ -32,8 +44,8 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
     'All Placements',
     'Instagram Reels',
     'Instagram Stories',
-    'Instagram Feed'
-        'Facebook Feed',
+    'Instagram Feed',
+    'Facebook Feed',
     'Facebook Reels',
     'Facebook Stories',
   ];
@@ -54,6 +66,16 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
     _symptomsController = TextEditingController();
     _prevCpaController = TextEditingController();
     _currCpaController = TextEditingController();
+
+    if (widget.bloc != null) {
+      _diagnosisBloc = widget.bloc!;
+      _ownsBloc = false;
+    } else {
+      _diagnosisBloc = DiagnosisBloc(
+        repository: widget.repository ?? DiagnosisRepositoryImpl(),
+      );
+      _ownsBloc = true;
+    }
   }
 
   @override
@@ -62,6 +84,9 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
     _symptomsController.dispose();
     _prevCpaController.dispose();
     _currCpaController.dispose();
+    if (_ownsBloc) {
+      _diagnosisBloc.close();
+    }
     super.dispose();
   }
 
@@ -107,47 +132,15 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
       final symptoms = _symptomsController.text.trim();
       final prevCpa = double.tryParse(_prevCpaController.text.trim());
       final currCpa = double.tryParse(_currCpaController.text.trim());
-
       final platformsText = _selectedPlatforms.join(', ');
 
-      // Formulate realistic plain-language hypothesis based on input
-      String hypothesisTitle = 'Audience Saturation & Creative Fatigue';
-      String testPlanAction = 'Swap to fresh video hook or image variant';
-      String observationText =
-          'Your ad in $platformsText shows clear patterns of creative saturation. When the same audience sees your creative too many times without a fresh visual angle, click-through rates drop and CPA spikes.';
-
-      if (symptoms.toLowerCase().contains('message')) {
-        hypothesisTitle = 'Destination Messaging Drop-off';
-        testPlanAction = 'Test Instagram Direct vs WhatsApp destination';
-        observationText =
-            'Messages dropped significantly. In $platformsText, messaging campaigns often falter when the instant greeting prompt is confusing or the messaging destination is not responsive.';
-      } else if (prevCpa != null && currCpa != null && currCpa > prevCpa) {
-        final pct = (((currCpa - prevCpa) / prevCpa) * 100).round();
-        hypothesisTitle = 'Delivery Shock after Budget Shift';
-        testPlanAction = 'Stabilize daily budget at incremental +15% step';
-        observationText =
-            'CPA increased by ~$pct% (from ₹$prevCpa to ₹$currCpa). Increasing spend too fast resets Meta\'s learning phase, causing temporary delivery instability.';
-      }
-
-      final generatedHypothesis = DiagnosisHypothesis(
-        id: 'diag-${DateTime.now().millisecondsSinceEpoch}',
-        hypothesis: hypothesisTitle,
-        confidence: 'High',
-        observation: observationText,
-        testPlan: testPlanAction,
-        testDuration: '48 to 72 hours',
-        recommendedBudget: '₹500 - ₹1,000 / day',
-      );
-
-      // Slide open Screen 3: Diagnosis Result & Test Plan!
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => DiagnosisResultScreen(
-            campaignName: campaignName,
-            platformsText: platformsText,
-            hypothesis: generatedHypothesis,
-          ),
+      _diagnosisBloc.add(
+        SubmitDiagnosisEvent(
+          adTitle: campaignName,
+          platform: platformsText,
+          symptomDescription: symptoms,
+          previousCpa: prevCpa,
+          currentCpa: currCpa,
         ),
       );
     }
@@ -155,7 +148,34 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocProvider.value(
+      value: _diagnosisBloc,
+      child: BlocConsumer<DiagnosisBloc, DiagnosisState>(
+        listener: (context, state) {
+          if (state is DiagnosisSuccess) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DiagnosisResultScreen(
+                  campaignName: state.campaignName,
+                  platformsText: state.platformsText,
+                  hypothesis: state.hypothesis,
+                ),
+              ),
+            );
+          } else if (state is DiagnosisFailure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.error,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isLoading = state is DiagnosisLoading;
+
+          return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
@@ -546,10 +566,21 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton.icon(
-                    onPressed: _submitDiagnosis,
-                    icon: const Icon(Icons.auto_awesome, size: 20),
+                    onPressed: isLoading ? null : _submitDiagnosis,
+                    icon: isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.auto_awesome, size: 20),
                     label: Text(
-                      'Analyze with AdLumen',
+                      isLoading
+                          ? 'Analyzing with AdLumen AI...'
+                          : 'Analyze with AdLumen',
                       style: AppTypography.labelLg.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -558,6 +589,9 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppColors.primary.withValues(
+                        alpha: 0.6,
+                      ),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -570,6 +604,9 @@ class _DiagnosisQuestionScreenState extends State<DiagnosisQuestionScreen> {
             ),
           ),
         ),
+      ),
+    );
+        },
       ),
     );
   }

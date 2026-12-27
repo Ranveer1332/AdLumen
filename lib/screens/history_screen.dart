@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../features/history/presentation/bloc/history_bloc.dart';
+import '../features/history/presentation/bloc/history_state.dart';
 import '../models/ad_case.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -14,8 +17,6 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final allCases = AdCase.sampleCases;
-
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -26,7 +27,31 @@ class HistoryScreen extends StatelessWidget {
 
             // Scrollable Cases List
             Expanded(
-              child: SingleChildScrollView(
+              child: BlocBuilder<HistoryBloc, HistoryState>(
+                builder: (context, state) {
+                  if (state is HistoryLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state is HistoryError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          state.message,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.bodyMd.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  final allCases = state is HistoryLoaded
+                      ? state.cases
+                      : AdCase.sampleCases;
+
+                  return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -112,6 +137,8 @@ class HistoryScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                   ],
                 ),
+              );
+                },
               ),
             ),
           ],
